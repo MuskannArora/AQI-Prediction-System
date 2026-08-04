@@ -1,0 +1,258 @@
+{% extends 'predictor/base.html' %}
+
+{% block title %}Dashboard — {{ searched_city }}{% endblock %}
+
+{% block content %}
+<section class="predict-section">
+    <div class="container">
+
+        <!-- Search Bar -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-8">
+                <div class="text-center mb-3">
+                    <h2><i class="bi bi-speedometer2" style="color: var(--accent);"></i> AQI Dashboard</h2>
+                    <p class="text-muted">Comprehensive air quality overview with charts and health guidance.</p>
+                </div>
+                <form method="GET" action="{% url 'dashboard' %}" class="d-flex">
+                    <input type="text" name="city" class="form-control form-control-lg me-2"
+                           placeholder="e.g. Delhi, Mumbai..." value="{{ searched_city }}" required
+                           style="background: var(--bg-card); border-color: rgba(255,255,255,0.1); color: #fff;">
+                    <button type="submit" class="btn btn-predict" style="width: auto;">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        {% if error %}
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="alert alert-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}</div>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if data %}
+        <!-- City Header -->
+        <div class="text-center mb-4">
+            <h3>{{ data.city_name }}</h3>
+            <p class="text-muted small"><i class="bi bi-clock-history"></i> Last updated: {{ data.last_updated }}</p>
+        </div>
+
+        <!-- Top Cards Row -->
+        <div class="row g-4 mb-4">
+            <!-- AQI Card -->
+            <div class="col-md-6 col-lg-3">
+                <div class="result-card aqi-border-{{ data.css_class }}">
+                    <div class="card-icon aqi-text-{{ data.css_class }}"><i class="bi bi-speedometer2"></i></div>
+                    <div class="card-label">Current AQI</div>
+                    <div class="card-value aqi-text-{{ data.css_class }}">{{ data.aqi|default_if_none:"N/A" }}</div>
+                    <span class="badge aqi-badge-{{ data.css_class }} px-3 py-1 mt-1" style="border-radius:6px;">{{ data.category }}</span>
+                </div>
+            </div>
+            <!-- Temperature -->
+            <div class="col-md-6 col-lg-3">
+                <div class="result-card">
+                    <div class="card-icon" style="color: #ff6348;"><i class="bi bi-thermometer-half"></i></div>
+                    <div class="card-label">Temperature</div>
+                    <div class="card-value">{{ data.temperature|default_if_none:"--" }}&deg;</div>
+                    <div class="card-subtitle">Celsius</div>
+                </div>
+            </div>
+            <!-- Humidity -->
+            <div class="col-md-6 col-lg-3">
+                <div class="result-card">
+                    <div class="card-icon" style="color: #1e90ff;"><i class="bi bi-droplet-half"></i></div>
+                    <div class="card-label">Humidity</div>
+                    <div class="card-value">{{ data.humidity|default_if_none:"--" }}%</div>
+                    <div class="card-subtitle">Relative</div>
+                </div>
+            </div>
+            <!-- Wind Speed -->
+            <div class="col-md-6 col-lg-3">
+                <div class="result-card">
+                    <div class="card-icon" style="color: #a4b0be;"><i class="bi bi-wind"></i></div>
+                    <div class="card-label">Wind Speed</div>
+                    <div class="card-value">{{ data.wind_speed|default_if_none:"--" }}</div>
+                    <div class="card-subtitle">km/h</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row g-4 mb-4">
+            <!-- AQI Trend -->
+            <div class="col-lg-8">
+                <div class="form-card">
+                    <h6 class="text-muted text-uppercase mb-3"><i class="bi bi-graph-up"></i> AQI Trend (Next 24 Hours)</h6>
+                    <canvas id="aqiTrendChart" height="250"></canvas>
+                </div>
+            </div>
+            <!-- Pollutant Comparison -->
+            <div class="col-lg-4">
+                <div class="form-card h-100">
+                    <h6 class="text-muted text-uppercase mb-3"><i class="bi bi-bar-chart-fill"></i> Pollutant Levels</h6>
+                    <canvas id="pollutantChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- PM Trend Chart -->
+        <div class="row g-4 mb-4">
+            <div class="col-12">
+                <div class="form-card">
+                    <h6 class="text-muted text-uppercase mb-3"><i class="bi bi-activity"></i> PM2.5 & PM10 Trend (Next 24 Hours)</h6>
+                    <canvas id="pmTrendChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health Recommendations -->
+        {% if data.health_advice %}
+        <div class="row g-4 mb-4">
+            <div class="col-12">
+                <div class="form-card">
+                    <h5 class="mb-4"><i class="bi bi-heart-pulse-fill aqi-text-{{ data.css_class }}"></i> Health Recommendations</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6 col-lg-3">
+                            <div class="result-card p-3 h-100" style="border-top: 3px solid #ffa502;">
+                                <div class="mb-2"><i class="bi bi-emoji-smile" style="font-size:1.5rem; color:#ffa502;"></i></div>
+                                <div class="small text-muted text-uppercase mb-1">Children</div>
+                                <p class="mb-0 small">{{ data.health_advice.children }}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="result-card p-3 h-100" style="border-top: 3px solid #1e90ff;">
+                                <div class="mb-2"><i class="bi bi-person" style="font-size:1.5rem; color:#1e90ff;"></i></div>
+                                <div class="small text-muted text-uppercase mb-1">Adults</div>
+                                <p class="mb-0 small">{{ data.health_advice.adults }}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="result-card p-3 h-100" style="border-top: 3px solid #a55eea;">
+                                <div class="mb-2"><i class="bi bi-person-walking" style="font-size:1.5rem; color:#a55eea;"></i></div>
+                                <div class="small text-muted text-uppercase mb-1">Elderly</div>
+                                <p class="mb-0 small">{{ data.health_advice.elderly }}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="result-card p-3 h-100" style="border-top: 3px solid #ff4757;">
+                                <div class="mb-2"><i class="bi bi-lungs" style="font-size:1.5rem; color:#ff4757;"></i></div>
+                                <div class="small text-muted text-uppercase mb-1">Asthma Patients</div>
+                                <p class="mb-0 small">{{ data.health_advice.asthma }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- General Recommendation -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-10">
+                <div class="recommendation-card d-flex align-items-start">
+                    <span class="rec-icon aqi-text-{{ data.css_class }}"><i class="bi bi-info-circle-fill"></i></span>
+                    <div>
+                        <strong>General Advisory</strong>
+                        <p class="mb-0 mt-1" style="color: var(--text-muted-custom);">{{ data.recommendation }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+{% if data %}
+<script>
+    const chartFont = { family: 'Inter', size: 11, color: '#8892a4' };
+    const gridColor = 'rgba(255,255,255,0.05)';
+
+    // AQI Trend Line Chart
+    new Chart(document.getElementById('aqiTrendChart'), {
+        type: 'line',
+        data: {
+            labels: {{ chart_labels_json|safe }},
+            datasets: [{
+                label: 'European AQI',
+                data: {{ chart_aqi_json|safe }},
+                borderColor: '#4e7cff',
+                backgroundColor: 'rgba(78,124,255,0.1)',
+                fill: true,
+                tension: 0.4,
+                pointRadius: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { labels: { font: chartFont, color: '#8892a4' }}},
+            scales: {
+                x: { ticks: { font: chartFont, color: '#8892a4', maxTicksLimit: 12 }, grid: { color: gridColor }},
+                y: { ticks: { font: chartFont, color: '#8892a4' }, grid: { color: gridColor }}
+            }
+        }
+    });
+
+    // Pollutant Bar Chart
+    new Chart(document.getElementById('pollutantChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ pollutant_labels_json|safe }},
+            datasets: [{
+                label: 'µg/m³',
+                data: {{ pollutant_values_json|safe }},
+                backgroundColor: ['#ff4757','#ffa502','#2ed573','#1e90ff','#3742fa','#5352ed'],
+                borderRadius: 6,
+                barThickness: 20
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            plugins: { legend: { display: false }},
+            scales: {
+                x: { ticks: { font: chartFont, color: '#8892a4' }, grid: { color: gridColor }},
+                y: { ticks: { font: chartFont, color: '#8892a4' }, grid: { display: false }}
+            }
+        }
+    });
+
+    // PM Trend Chart
+    new Chart(document.getElementById('pmTrendChart'), {
+        type: 'line',
+        data: {
+            labels: {{ chart_labels_json|safe }},
+            datasets: [
+                {
+                    label: 'PM2.5',
+                    data: {{ chart_pm25_json|safe }},
+                    borderColor: '#ff4757',
+                    backgroundColor: 'rgba(255,71,87,0.08)',
+                    fill: true, tension: 0.4, pointRadius: 2
+                },
+                {
+                    label: 'PM10',
+                    data: {{ chart_pm10_json|safe }},
+                    borderColor: '#ffa502',
+                    backgroundColor: 'rgba(255,165,2,0.08)',
+                    fill: true, tension: 0.4, pointRadius: 2
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { labels: { font: chartFont, color: '#8892a4' }}},
+            scales: {
+                x: { ticks: { font: chartFont, color: '#8892a4', maxTicksLimit: 12 }, grid: { color: gridColor }},
+                y: { ticks: { font: chartFont, color: '#8892a4' }, grid: { color: gridColor }}
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

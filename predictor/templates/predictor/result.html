@@ -1,0 +1,125 @@
+{% extends 'predictor/base.html' %}
+
+{% block title %}AQI Result — {{ predicted_aqi }}{% endblock %}
+
+{% block content %}
+<section class="result-section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2><i class="bi bi-clipboard2-data" style="color: var(--accent);"></i> Prediction Result</h2>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            <!-- Predicted AQI Card -->
+            <div class="col-md-4">
+                <div class="result-card aqi-border-{{ aqi_css_class }}">
+                    <div class="card-icon aqi-text-{{ aqi_css_class }}">
+                        <i class="bi bi-speedometer2"></i>
+                    </div>
+                    <div class="card-label">Predicted AQI</div>
+                    <div class="card-value aqi-text-{{ aqi_css_class }}">{{ predicted_aqi }}</div>
+                    <div class="card-subtitle">Air Quality Index</div>
+                </div>
+            </div>
+
+            <!-- AQI Category Card -->
+            <div class="col-md-4">
+                <div class="result-card aqi-border-{{ aqi_css_class }}">
+                    <div class="card-icon aqi-text-{{ aqi_css_class }}">
+                        <i class="bi bi-tag-fill"></i>
+                    </div>
+                    <div class="card-label">Category</div>
+                    <div class="card-value" style="font-size: 1.8rem;">
+                        <span class="badge aqi-badge-{{ aqi_css_class }} px-3 py-2" style="border-radius:8px;">{{ category }}</span>
+                    </div>
+                    <div class="card-subtitle mt-2">Based on Indian AQI scale</div>
+                </div>
+            </div>
+
+            <!-- Health Status Card -->
+            <div class="col-md-4">
+                <div class="result-card aqi-border-{{ aqi_css_class }}">
+                    <div class="card-icon aqi-text-{{ aqi_css_class }}">
+                        <i class="bi bi-heart-pulse-fill"></i>
+                    </div>
+                    <div class="card-label">Health Status</div>
+                    <div class="card-value" style="font-size: 1.8rem;">
+                        {% if predicted_aqi <= 100 %}
+                            <i class="bi bi-emoji-smile-fill" style="color: var(--aqi-good);"></i>
+                        {% elif predicted_aqi <= 200 %}
+                            <i class="bi bi-emoji-neutral-fill" style="color: var(--aqi-moderate);"></i>
+                        {% else %}
+                            <i class="bi bi-emoji-frown-fill" style="color: var(--aqi-very-poor);"></i>
+                        {% endif %}
+                    </div>
+                    <div class="card-subtitle">
+                        {% if predicted_aqi <= 100 %}Safe for most people{% elif predicted_aqi <= 200 %}Caution advised{% else %}Health risk — limit outdoor activity{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommendation -->
+        <div class="row justify-content-center mt-4">
+            <div class="col-lg-10">
+                <div class="recommendation-card d-flex align-items-start">
+                    <span class="rec-icon aqi-text-{{ aqi_css_class }}"><i class="bi bi-info-circle-fill"></i></span>
+                    <div>
+                        <strong>Health Recommendation</strong>
+                        <p class="mb-0 mt-1" style="color: var(--text-muted-custom);">{{ recommendation }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Group-Specific Health Advice -->
+        {% if health_advice %}
+        <div class="row justify-content-center mt-4">
+            <div class="col-lg-10">
+                <h5 class="mb-3"><i class="bi bi-people-fill" style="color: var(--accent);"></i> Who Is Affected?</h5>
+                <div class="row g-3">
+                    <div class="col-md-6 col-lg-3">
+                        <div class="result-card p-3 h-100" style="border-top: 3px solid #ffa502;">
+                            <div class="mb-2"><i class="bi bi-emoji-smile" style="font-size:1.3rem; color:#ffa502;"></i></div>
+                            <div class="small text-muted text-uppercase mb-1">Children</div>
+                            <p class="mb-0 small">{{ health_advice.children }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="result-card p-3 h-100" style="border-top: 3px solid #1e90ff;">
+                            <div class="mb-2"><i class="bi bi-person" style="font-size:1.3rem; color:#1e90ff;"></i></div>
+                            <div class="small text-muted text-uppercase mb-1">Adults</div>
+                            <p class="mb-0 small">{{ health_advice.adults }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="result-card p-3 h-100" style="border-top: 3px solid #a55eea;">
+                            <div class="mb-2"><i class="bi bi-person-walking" style="font-size:1.3rem; color:#a55eea;"></i></div>
+                            <div class="small text-muted text-uppercase mb-1">Elderly</div>
+                            <p class="mb-0 small">{{ health_advice.elderly }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="result-card p-3 h-100" style="border-top: 3px solid #ff4757;">
+                            <div class="mb-2"><i class="bi bi-lungs" style="font-size:1.3rem; color:#ff4757;"></i></div>
+                            <div class="small text-muted text-uppercase mb-1">Asthma Patients</div>
+                            <p class="mb-0 small">{{ health_advice.asthma }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Back button -->
+        <div class="text-center mt-5">
+            <a href="{% url 'predict' %}" class="btn btn-outline-light px-4 py-2">
+                <i class="bi bi-arrow-left"></i> Make Another Prediction
+            </a>
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary px-4 py-2 ms-2">
+                <i class="bi bi-house-door"></i> Home
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

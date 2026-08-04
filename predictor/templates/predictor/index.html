@@ -1,0 +1,57 @@
+{% extends 'predictor/base.html' %}
+
+{% block title %}AQI Prediction System — Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <h1>Know the Air <span style="color: var(--accent);">You Breathe</span></h1>
+        <p class="lead">
+            Predict Air Quality Index in real-time using Machine Learning.
+            Enter pollutant levels and get an instant AQI reading with health recommendations.
+        </p>
+        <a href="{% url 'predict' %}" class="btn btn-primary btn-lg">
+            <i class="bi bi-graph-up-arrow"></i> Predict AQI Now
+        </a>
+    </div>
+</section>
+
+<!-- Feature Cards -->
+<section class="pb-5">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Card 1 -->
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="icon-wrapper" style="background: rgba(78,124,255,0.12);">
+                        <i class="bi bi-cpu" style="color: var(--accent);"></i>
+                    </div>
+                    <h5>ML-Powered</h5>
+                    <p>Trained on 29,000+ real pollution records from 26 Indian cities using a Random Forest model.</p>
+                </div>
+            </div>
+            <!-- Card 2 -->
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="icon-wrapper" style="background: rgba(0,153,102,0.12);">
+                        <i class="bi bi-shield-check" style="color: var(--aqi-good);"></i>
+                    </div>
+                    <h5>Health Guidance</h5>
+                    <p>Get instant AQI category and health recommendations tailored to the predicted air quality.</p>
+                </div>
+            </div>
+            <!-- Card 3 -->
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="icon-wrapper" style="background: rgba(255,222,51,0.12);">
+                        <i class="bi bi-phone" style="color: var(--aqi-moderate);"></i>
+                    </div>
+                    <h5>Responsive</h5>
+                    <p>Works seamlessly on desktops, tablets and mobile phones — predict AQI from anywhere.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

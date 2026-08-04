@@ -1,0 +1,165 @@
+{% extends 'predictor/base.html' %}
+
+{% block title %}Current AQI{% endblock %}
+
+{% block content %}
+<section class="predict-section">
+    <div class="container">
+        
+        <!-- Search Section -->
+        <div class="row justify-content-center mb-5">
+            <div class="col-lg-8">
+                <div class="text-center mb-4">
+                    <h2><i class="bi bi-broadcast" style="color: var(--accent);"></i> Live Air Quality</h2>
+                    <p class="text-muted">Enter a city name to get real-time AQI and weather data.</p>
+                </div>
+                
+                <form method="GET" action="{% url 'current_aqi' %}" id="searchForm" class="d-flex">
+                    <input type="text" name="city" class="form-control form-control-lg me-2" 
+                           placeholder="e.g. Delhi, London, Tokyo..." value="{{ searched_city }}" required
+                           style="background: var(--bg-card); border-color: rgba(255,255,255,0.1); color: #fff;">
+                    <button type="submit" class="btn btn-predict" id="searchBtn" style="width: auto;">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </form>
+
+                <!-- Loading Spinner (Hidden by default) -->
+                <div id="loadingState" class="text-center mt-4 d-none">
+                    <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Fetching real-time data from satellites...</p>
+                </div>
+
+                <!-- Error Messages -->
+                {% if error %}
+                    <div class="alert alert-danger mt-4" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ error }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        {% if live_data %}
+            <div class="row mb-4">
+                <div class="col-12 text-center">
+                    <h3 class="mb-1">{{ live_data.city_name }}</h3>
+                    <p class="text-muted small"><i class="bi bi-clock-history"></i> Last updated: {{ live_data.last_updated }}</p>
+                </div>
+            </div>
+
+            <div class="row g-4 justify-content-center">
+                <!-- Main AQI Card -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="result-card aqi-border-{{ live_data.css_class }}">
+                        <div class="card-label">Air Quality Index</div>
+                        <div class="card-value aqi-text-{{ live_data.css_class }}" style="font-size: 3.5rem;">
+                            {{ live_data.aqi|default_if_none:"N/A" }}
+                        </div>
+                        <div class="card-subtitle mb-3">
+                            <span class="badge aqi-badge-{{ live_data.css_class }} px-3 py-2" style="font-size: 1rem; border-radius: 8px;">
+                                {{ live_data.category|default_if_none:"Unknown" }}
+                            </span>
+                        </div>
+                        <p class="small text-muted mt-3 mb-0">{{ live_data.recommendation|default_if_none:"" }}</p>
+                    </div>
+                </div>
+
+                <!-- Weather Card -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card text-start h-100" style="padding: 1.5rem;">
+                        <h6 class="text-muted text-uppercase mb-3"><i class="bi bi-cloud-sun"></i> Current Weather</h6>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="fs-5"><i class="bi bi-thermometer-half text-danger"></i> Temperature</span>
+                            <span class="fs-4 fw-bold">{{ live_data.temperature|default_if_none:"--" }} &deg;C</span>
+                        </div>
+                        <hr style="border-color: rgba(255,255,255,0.1);">
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="fs-5"><i class="bi bi-droplet-half text-info"></i> Humidity</span>
+                            <span class="fs-4 fw-bold">{{ live_data.humidity|default_if_none:"--" }} %</span>
+                        </div>
+                        <hr style="border-color: rgba(255,255,255,0.1);">
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fs-5"><i class="bi bi-wind text-secondary"></i> Wind Speed</span>
+                            <span class="fs-4 fw-bold">{{ live_data.wind_speed|default_if_none:"--" }} km/h</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pollutants Grid -->
+            <div class="row mt-5">
+                <div class="col-12 text-center mb-4">
+                    <h4 class="text-muted">Pollutant Breakdown</h4>
+                </div>
+                
+                <div class="col-6 col-md-4 col-lg-2 mb-3">
+                    <div class="result-card p-3 h-100" style="border-top: 3px solid #ff4757;">
+                        <div class="small text-muted mb-1">PM2.5</div>
+                        <div class="fs-4 fw-bold">{{ live_data.pm25|default_if_none:"--" }}</div>
+                        <div class="small" style="font-size: 0.7rem;">µg/m³</div>
+                    </div>
+                </div>
+                
+                <div class="col-6 col-md-4 col-lg-2 mb-3">
+                    <div class="result-card p-3 h-100" style="border-top: 3px solid #ffa502;">
+                        <div class="small text-muted mb-1">PM10</div>
+                        <div class="fs-4 fw-bold">{{ live_data.pm10|default_if_none:"--" }}</div>
+                        <div class="small" style="font-size: 0.7rem;">µg/m³</div>
+                    </div>
+                </div>
+                
+                <div class="col-6 col-md-4 col-lg-2 mb-3">
+                    <div class="result-card p-3 h-100" style="border-top: 3px solid #2ed573;">
+                        <div class="small text-muted mb-1">CO</div>
+                        <div class="fs-4 fw-bold">{{ live_data.co|default_if_none:"--" }}</div>
+                        <div class="small" style="font-size: 0.7rem;">µg/m³</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-4 col-lg-2 mb-3">
+                    <div class="result-card p-3 h-100" style="border-top: 3px solid #1e90ff;">
+                        <div class="small text-muted mb-1">NO2</div>
+                        <div class="fs-4 fw-bold">{{ live_data.no2|default_if_none:"--" }}</div>
+                        <div class="small" style="font-size: 0.7rem;">µg/m³</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-4 col-lg-2 mb-3">
+                    <div class="result-card p-3 h-100" style="border-top: 3px solid #3742fa;">
+                        <div class="small text-muted mb-1">SO2</div>
+                        <div class="fs-4 fw-bold">{{ live_data.so2|default_if_none:"--" }}</div>
+                        <div class="small" style="font-size: 0.7rem;">µg/m³</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-4 col-lg-2 mb-3">
+                    <div class="result-card p-3 h-100" style="border-top: 3px solid #5352ed;">
+                        <div class="small text-muted mb-1">O3 (Ozone)</div>
+                        <div class="fs-4 fw-bold">{{ live_data.o3|default_if_none:"--" }}</div>
+                        <div class="small" style="font-size: 0.7rem;">µg/m³</div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+
+<!-- Simple JS to show loading state -->
+<script>
+    document.getElementById('searchForm').addEventListener('submit', function() {
+        document.getElementById('searchBtn').disabled = true;
+        document.getElementById('searchBtn').innerHTML = '<i class="bi bi-hourglass-split"></i>...';
+        document.getElementById('loadingState').classList.remove('d-none');
+        
+        // Hide previous results/errors if they exist while loading
+        const results = document.querySelectorAll('.row.mb-4, .row.g-4, .row.mt-5, .alert');
+        results.forEach(el => el.style.opacity = '0.5');
+    });
+</script>
+{% endblock %}

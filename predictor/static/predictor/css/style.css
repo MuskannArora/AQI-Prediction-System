@@ -1,0 +1,317 @@
+/* ============================================
+   AQI Prediction System — Custom Styles
+   ============================================ */
+
+/* ---------- Root Variables ---------- */
+:root {
+    --aqi-good: #009966;
+    --aqi-satisfactory: #84CF33;
+    --aqi-moderate: #FFDE33;
+    --aqi-poor: #FF9933;
+    --aqi-very-poor: #CC0033;
+    --aqi-severe: #7E0023;
+    --bg-dark: #0b0f19;
+    --bg-card: #141926;
+    --bg-card-hover: #1a2035;
+    --text-muted-custom: #8892a4;
+    --accent: #4e7cff;
+    --accent-hover: #6b93ff;
+}
+
+/* ---------- Global ---------- */
+body {
+    background-color: var(--bg-dark);
+    color: #e4e6eb;
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+a:hover {
+    color: var(--accent-hover);
+}
+
+/* ---------- Navbar ---------- */
+.navbar-custom {
+    background: rgba(11, 15, 25, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 0.75rem 0;
+}
+.navbar-custom .navbar-brand {
+    font-weight: 700;
+    font-size: 1.3rem;
+    color: #fff;
+}
+.navbar-custom .navbar-brand i {
+    color: var(--accent);
+}
+.navbar-custom .nav-link {
+    color: var(--text-muted-custom);
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    transition: color 0.2s;
+}
+.navbar-custom .nav-link:hover,
+.navbar-custom .nav-link.active {
+    color: #fff;
+}
+
+/* ---------- Hero Section ---------- */
+.hero-section {
+    padding: 6rem 0 4rem;
+    text-align: center;
+}
+.hero-section h1 {
+    font-size: 3rem;
+    font-weight: 800;
+    margin-bottom: 1.25rem;
+}
+.hero-section .lead {
+    color: var(--text-muted-custom);
+    font-size: 1.15rem;
+    max-width: 600px;
+    margin: 0 auto 2rem;
+}
+.hero-section .btn-primary {
+    background: var(--accent);
+    border: none;
+    padding: 0.75rem 2.5rem;
+    font-weight: 600;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    transition: background 0.2s, transform 0.15s;
+}
+.hero-section .btn-primary:hover {
+    background: var(--accent-hover);
+    transform: translateY(-2px);
+}
+
+/* ---------- Feature Cards (Landing) ---------- */
+.feature-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    transition: transform 0.2s, border-color 0.2s;
+    height: 100%;
+}
+.feature-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+}
+.feature-card .icon-wrapper {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+    font-size: 1.5rem;
+}
+.feature-card h5 {
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+.feature-card p {
+    color: var(--text-muted-custom);
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+/* ---------- Prediction Form ---------- */
+.predict-section {
+    padding: 4rem 0;
+}
+.form-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 2.5rem;
+}
+.form-card .form-label {
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted-custom);
+    margin-bottom: 0.35rem;
+}
+.form-card .form-control {
+    background: var(--bg-dark);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #e4e6eb;
+    border-radius: 8px;
+    padding: 0.6rem 0.85rem;
+    transition: border-color 0.2s;
+}
+.form-card .form-control:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(78, 124, 255, 0.15);
+    background: var(--bg-dark);
+    color: #e4e6eb;
+}
+.form-card .form-control::placeholder {
+    color: #555e6e;
+}
+.form-card .btn-predict {
+    background: var(--accent);
+    border: none;
+    padding: 0.75rem 2.5rem;
+    font-weight: 600;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    transition: background 0.2s, transform 0.15s;
+    color: #fff;
+    width: 100%;
+}
+.form-card .btn-predict:hover {
+    background: var(--accent-hover);
+    transform: translateY(-2px);
+}
+.form-text-hint {
+    color: #555e6e;
+    font-size: 0.78rem;
+}
+
+/* ---------- Result Cards ---------- */
+.result-section {
+    padding: 4rem 0;
+}
+.result-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    transition: transform 0.2s;
+    height: 100%;
+}
+.result-card:hover {
+    transform: translateY(-4px);
+}
+.result-card .card-icon {
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+}
+.result-card .card-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted-custom);
+    margin-bottom: 0.5rem;
+}
+.result-card .card-value {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 0.25rem;
+}
+.result-card .card-subtitle {
+    color: var(--text-muted-custom);
+    font-size: 0.9rem;
+}
+.recommendation-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 2rem;
+}
+.recommendation-card .rec-icon {
+    font-size: 1.5rem;
+    margin-right: 0.75rem;
+}
+
+/* AQI Color Borders for result cards */
+.aqi-border-good            { border-left: 4px solid var(--aqi-good); }
+.aqi-border-satisfactory     { border-left: 4px solid var(--aqi-satisfactory); }
+.aqi-border-moderate         { border-left: 4px solid var(--aqi-moderate); }
+.aqi-border-poor             { border-left: 4px solid var(--aqi-poor); }
+.aqi-border-verypoor         { border-left: 4px solid var(--aqi-very-poor); }
+.aqi-border-severe           { border-left: 4px solid var(--aqi-severe); }
+
+/* AQI text colors */
+.aqi-text-good          { color: var(--aqi-good); }
+.aqi-text-satisfactory   { color: var(--aqi-satisfactory); }
+.aqi-text-moderate       { color: var(--aqi-moderate); }
+.aqi-text-poor           { color: var(--aqi-poor); }
+.aqi-text-verypoor       { color: var(--aqi-very-poor); }
+.aqi-text-severe         { color: var(--aqi-severe); }
+
+/* AQI background badges */
+.aqi-badge-good          { background: var(--aqi-good); color: #fff; }
+.aqi-badge-satisfactory   { background: var(--aqi-satisfactory); color: #1a1a1a; }
+.aqi-badge-moderate       { background: var(--aqi-moderate); color: #1a1a1a; }
+.aqi-badge-poor           { background: var(--aqi-poor); color: #1a1a1a; }
+.aqi-badge-verypoor       { background: var(--aqi-very-poor); color: #fff; }
+.aqi-badge-severe         { background: var(--aqi-severe); color: #fff; }
+
+/* ---------- About Page ---------- */
+.about-section {
+    padding: 4rem 0;
+}
+.about-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 2.5rem;
+}
+.about-card h4 {
+    font-weight: 700;
+}
+.aqi-scale-table th,
+.aqi-scale-table td {
+    vertical-align: middle;
+}
+.aqi-scale-table .color-swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+/* ---------- Footer ---------- */
+.footer-custom {
+    background: rgba(11, 15, 25, 0.9);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 1.5rem 0;
+    color: var(--text-muted-custom);
+    font-size: 0.85rem;
+}
+
+/* ---------- Validation Errors ---------- */
+.errorlist {
+    list-style: none;
+    padding: 0;
+    margin: 0.25rem 0 0;
+}
+.errorlist li {
+    color: #ff6b6b;
+    font-size: 0.82rem;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+    .hero-section h1 {
+        font-size: 2rem;
+    }
+    .hero-section {
+        padding: 4rem 0 2.5rem;
+    }
+    .form-card {
+        padding: 1.5rem;
+    }
+    .result-card .card-value {
+        font-size: 2rem;
+    }
+}

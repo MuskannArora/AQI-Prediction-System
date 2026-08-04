@@ -1,0 +1,136 @@
+{% extends 'predictor/base.html' %}
+
+{% block title %}About — AQI Prediction System{% endblock %}
+
+{% block content %}
+<section class="about-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="text-center mb-5">
+                    <h2><i class="bi bi-info-circle" style="color: var(--accent);"></i> About the Project</h2>
+                    <p class="text-muted">A comprehensive overview of the architecture, datasets, and ML models used.</p>
+                </div>
+
+                <!-- Workflow / Architecture -->
+                <div class="about-card mb-4">
+                    <h4 class="mb-3"><i class="bi bi-diagram-3" style="color: var(--accent);"></i> Prediction Workflow</h4>
+                    <p style="color: var(--text-muted-custom);">The prediction pipeline is strictly separated into modular components:</p>
+                    <ol style="color: var(--text-muted-custom);">
+                        <li><strong>User Input</strong>: Data is entered via Django Forms on the frontend. Missing inputs are allowed.</li>
+                        <li><strong>Validation</strong>: Django validates inputs safely before touching ML logic.</li>
+                        <li><strong>ML Service</strong>: <code>ml_service.py</code> handles imputation (replacing missing values with medians) and feature ordering.</li>
+                        <li><strong>Inference</strong>: The serialized Random Forest model predicts the AQI score.</li>
+                        <li><strong>Post-processing</strong>: The raw score is converted to an AQI category and health recommendations via utility functions, and rendered securely to the user.</li>
+                    </ol>
+                </div>
+
+                <!-- ML & Data -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="about-card h-100">
+                            <h4 class="mb-3"><i class="bi bi-cpu" style="color: var(--accent);"></i> Machine Learning Model</h4>
+                            <p style="color: var(--text-muted-custom);">
+                                We trained a <strong>Random Forest Regressor</strong> (an ensemble learning method) using scikit-learn.
+                                <br><br>
+                                <strong>Performance:</strong><br>
+                                • R² Score: ~0.91 (Highly accurate variance explanation)<br>
+                                • RMSE: ~25.4<br>
+                                • The model captures non-linear relationships between pollutants (like PM2.5 and PM10) effectively.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="about-card h-100">
+                            <h4 class="mb-3"><i class="bi bi-database" style="color: var(--accent);"></i> Dataset</h4>
+                            <p style="color: var(--text-muted-custom);">
+                                Trained on the <strong>Air Quality Data in India (2015-2020)</strong> dataset (<code>city_day.csv</code>).
+                                <br><br>
+                                • Contains 29,000+ daily records from 26 major Indian cities.<br>
+                                • Features: PM2.5, PM10, NO, NO2, NH3, CO, SO2, O3, and seasonal data (Month).<br>
+                                • Preprocessing handled missing values using median imputation based on the training set distribution.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live API & Tech Stack -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="about-card h-100">
+                            <h4 class="mb-3"><i class="bi bi-cloud-arrow-down" style="color: var(--accent);"></i> Open-Meteo API</h4>
+                            <p style="color: var(--text-muted-custom);">
+                                The <strong>Dashboard</strong> and <strong>Current AQI</strong> pages fetch real-time telemetry using the open-source <strong>Open-Meteo API</strong>.
+                                <br><br>
+                                • Requires no API keys.<br>
+                                • Uses a Geocoding endpoint to resolve city names.<br>
+                                • Combines Air Quality and Weather Forecast endpoints.<br>
+                                • Highly cached (15 mins) using Django's caching framework to ensure performance.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="about-card h-100">
+                            <h4 class="mb-3"><i class="bi bi-tools" style="color: var(--accent);"></i> Technologies Used</h4>
+                            <ul style="color: var(--text-muted-custom); list-style: none; padding: 0;">
+                                <li class="mb-2"><i class="bi bi-check-circle-fill" style="color: var(--accent);"></i> <strong>Backend</strong>: Python 3, Django 5</li>
+                                <li class="mb-2"><i class="bi bi-check-circle-fill" style="color: var(--accent);"></i> <strong>ML</strong>: scikit-learn, pandas, numpy</li>
+                                <li class="mb-2"><i class="bi bi-check-circle-fill" style="color: var(--accent);"></i> <strong>Frontend</strong>: HTML5, Bootstrap 5, Custom CSS</li>
+                                <li class="mb-2"><i class="bi bi-check-circle-fill" style="color: var(--accent);"></i> <strong>Visualization</strong>: Chart.js</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AQI Scale Table -->
+                <div class="about-card">
+                    <h4 class="mb-3"><i class="bi bi-palette" style="color: var(--accent);"></i> AQI Scale &amp; Color Coding</h4>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover aqi-scale-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>AQI Range</th>
+                                    <th>Category</th>
+                                    <th>Color</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>0 – 50</td>
+                                    <td>Good</td>
+                                    <td><span class="color-swatch" style="background: var(--aqi-good);"></span></td>
+                                </tr>
+                                <tr>
+                                    <td>51 – 100</td>
+                                    <td>Satisfactory</td>
+                                    <td><span class="color-swatch" style="background: var(--aqi-satisfactory);"></span></td>
+                                </tr>
+                                <tr>
+                                    <td>101 – 200</td>
+                                    <td>Moderate</td>
+                                    <td><span class="color-swatch" style="background: var(--aqi-moderate);"></span></td>
+                                </tr>
+                                <tr>
+                                    <td>201 – 300</td>
+                                    <td>Poor</td>
+                                    <td><span class="color-swatch" style="background: var(--aqi-poor);"></span></td>
+                                </tr>
+                                <tr>
+                                    <td>301 – 400</td>
+                                    <td>Very Poor</td>
+                                    <td><span class="color-swatch" style="background: var(--aqi-very-poor);"></span></td>
+                                </tr>
+                                <tr>
+                                    <td>401+</td>
+                                    <td>Severe</td>
+                                    <td><span class="color-swatch" style="background: var(--aqi-severe);"></span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

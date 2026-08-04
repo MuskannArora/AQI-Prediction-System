@@ -1,0 +1,161 @@
+{% extends 'predictor/base.html' %}
+
+{% block title %}Predict AQI{% endblock %}
+
+{% block content %}
+<section class="predict-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="text-center mb-4">
+                    <h2><i class="bi bi-graph-up-arrow" style="color: var(--accent);"></i> Predict Air Quality Index</h2>
+                    <p class="text-muted">Enter pollutant concentrations below. Leave a field blank if unknown — the system will use a safe default.</p>
+                </div>
+
+                <div class="form-card">
+                    <form method="POST" action="{% url 'predict' %}" novalidate>
+                        {% csrf_token %}
+
+                        <div class="row g-3">
+                            <!-- PM2.5 -->
+                            <div class="col-md-4">
+                                <label for="id_pm25" class="form-label">PM2.5 (µg/m³)</label>
+                                <input type="number" step="any" name="pm25" id="id_pm25"
+                                       class="form-control {% if form.pm25.errors %}is-invalid{% endif %}"
+                                       value="{{ form.pm25.value|default_if_none:'' }}"
+                                       placeholder="e.g. 58.4">
+                                {% for error in form.pm25.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                                <div class="form-text-hint">Fine particles</div>
+                            </div>
+
+                            <!-- PM10 -->
+                            <div class="col-md-4">
+                                <label for="id_pm10" class="form-label">PM10 (µg/m³)</label>
+                                <input type="number" step="any" name="pm10" id="id_pm10"
+                                       class="form-control {% if form.pm10.errors %}is-invalid{% endif %}"
+                                       value="{{ form.pm10.value|default_if_none:'' }}"
+                                       placeholder="e.g. 110.5">
+                                {% for error in form.pm10.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                                <div class="form-text-hint">Coarse particles</div>
+                            </div>
+
+                            <!-- NO -->
+                            <div class="col-md-4">
+                                <label for="id_no" class="form-label">NO (µg/m³)</label>
+                                <input type="number" step="any" name="no" id="id_no"
+                                       class="form-control {% if form.no.errors %}is-invalid{% endif %}"
+                                       value="{{ form.no.value|default_if_none:'' }}"
+                                       placeholder="e.g. 2.6">
+                                {% for error in form.no.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                                <div class="form-text-hint">Nitric oxide</div>
+                            </div>
+
+                            <!-- NO2 -->
+                            <div class="col-md-4">
+                                <label for="id_no2" class="form-label">NO2 (µg/m³)</label>
+                                <input type="number" step="any" name="no2" id="id_no2"
+                                       class="form-control {% if form.no2.errors %}is-invalid{% endif %}"
+                                       value="{{ form.no2.value|default_if_none:'' }}"
+                                       placeholder="e.g. 35.5">
+                                {% for error in form.no2.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                                <div class="form-text-hint">Nitrogen dioxide</div>
+                            </div>
+
+                            <!-- NH3 -->
+                            <div class="col-md-4">
+                                <label for="id_nh3" class="form-label">NH3 (µg/m³)</label>
+                                <input type="number" step="any" name="nh3" id="id_nh3"
+                                       class="form-control {% if form.nh3.errors %}is-invalid{% endif %}"
+                                       value="{{ form.nh3.value|default_if_none:'' }}"
+                                       placeholder="e.g. 16.3">
+                                {% for error in form.nh3.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                                <div class="form-text-hint">Ammonia</div>
+                            </div>
+
+                            <!-- CO -->
+                            <div class="col-md-4">
+                                <label for="id_co" class="form-label">CO (mg/m³)</label>
+                                <input type="number" step="any" name="co" id="id_co"
+                                       class="form-control {% if form.co.errors %}is-invalid{% endif %}"
+                                       value="{{ form.co.value|default_if_none:'' }}"
+                                       placeholder="e.g. 0.54">
+                                {% for error in form.co.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                                <div class="form-text-hint">Carbon monoxide</div>
+                            </div>
+
+                            <!-- SO2 -->
+                            <div class="col-md-4">
+                                <label for="id_so2" class="form-label">SO2 (µg/m³)</label>
+                                <input type="number" step="any" name="so2" id="id_so2"
+                                       class="form-control {% if form.so2.errors %}is-invalid{% endif %}"
+                                       value="{{ form.so2.value|default_if_none:'' }}"
+                                       placeholder="e.g. 6.2">
+                                {% for error in form.so2.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                                <div class="form-text-hint">Sulphur dioxide</div>
+                            </div>
+
+                            <!-- O3 -->
+                            <div class="col-md-4">
+                                <label for="id_o3" class="form-label">O3 (µg/m³)</label>
+                                <input type="number" step="any" name="o3" id="id_o3"
+                                       class="form-control {% if form.o3.errors %}is-invalid{% endif %}"
+                                       value="{{ form.o3.value|default_if_none:'' }}"
+                                       placeholder="e.g. 40.1">
+                                {% for error in form.o3.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                                <div class="form-text-hint">Ozone</div>
+                            </div>
+
+                            <!-- Month -->
+                            <div class="col-md-4">
+                                <label for="id_month" class="form-label">Month <span style="color:#ff6b6b;">*</span></label>
+                                <select name="month" id="id_month"
+                                        class="form-control {% if form.month.errors %}is-invalid{% endif %}">
+                                    <option value="">Select month</option>
+                                    {% for val, name in month_choices %}
+                                        <option value="{{ val }}" {% if form.month.value|stringformat:"s" == val|stringformat:"s" %}selected{% endif %}>{{ name }}</option>
+                                    {% endfor %}
+                                </select>
+                                {% for error in form.month.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                                <div class="form-text-hint">Required</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" id="predictBtn" class="btn btn-predict">
+                                <i class="bi bi-lightning-charge-fill"></i> Predict AQI
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    document.querySelector('form').addEventListener('submit', function() {
+        const btn = document.getElementById('predictBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Analyzing Data...';
+    });
+</script>
+
+{% endblock %}
